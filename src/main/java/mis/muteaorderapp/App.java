@@ -1,4 +1,3 @@
-
 package mis.muteaorderapp;
 
 import javafx.application.Application;
@@ -20,14 +19,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 沐茶時光 MuTea - 升級版 JavaFX 手搖飲點餐系統（整合 ScrollPane 與自適應高度）
+ * 沐茶時光 MuTea - 純手寫 JavaFX 手搖飲 POS 點餐系統主程式。
  */
 public class App extends Application {
 
+    // 菜單與購物車狀態
     private final List<Drink> menu = new ArrayList<>();
     private final List<VBox> drinkCards = new ArrayList<>();
     private final ObservableList<OrderItem> cartItems = FXCollections.observableArrayList();
 
+    // 左側飲品選取與篩選元件
     private Drink selectedDrink;
     private Label selectedDrinkLabel;
     private Label selectedPriceLabel;
@@ -37,6 +38,7 @@ public class App extends Application {
     private ComboBox<String> categoryCombo;
     private TextField searchField;
 
+    // 客製化選項元件
     private ComboBox<String> sweetCombo;
     private ComboBox<String> iceCombo;
     private CheckBox cbLarge;
@@ -46,6 +48,7 @@ public class App extends Application {
     private TextField qtyField;
     private Label formMsgLabel;
 
+    // 右側購物車與結帳元件
     private ListView<OrderItem> cartListView;
     private RadioButton rbTakeout;
     private RadioButton rbDineIn;
@@ -60,10 +63,10 @@ public class App extends Application {
     public void start(Stage stage) {
         initMenu();
 
+        // 外層版面配置：上方標題列 + 中央可捲動主區域
         BorderPane root = new BorderPane();
         root.getStyleClass().add("root-pane");
         root.setPadding(new Insets(12));
-
         root.setTop(buildHeader());
 
         HBox mainContent = new HBox(16);
@@ -84,6 +87,7 @@ public class App extends Application {
         scrollPane.getStyleClass().add("edge-to-edge");
         root.setCenter(scrollPane);
 
+        // 載入外部 CSS 樣式表並顯示視窗
         Scene scene = new Scene(root, 1080, 700);
         URL cssUrl = getClass().getResource("/css/style.css");
         if (cssUrl != null) {
@@ -100,6 +104,7 @@ public class App extends Application {
         selectDrink(menu.get(0));
     }
 
+    /** 初始化 6 款飲品資料 */
     private void initMenu() {
         menu.add(new Drink("日月潭紅茶", "純茶", "經典", 40, "/images/black_tea.jpeg", "溫潤蜜香，回甘不澀"));
         menu.add(new Drink("焦糖鮮奶茶", "奶茶", "熱銷", 55, "/images/milk_tea.jpeg", "香濃鮮奶搭配手炒焦糖"));
@@ -109,6 +114,7 @@ public class App extends Application {
         menu.add(new Drink("黑糖珍珠鮮奶", "奶茶", "招牌", 65, "/images/boba_milk.jpeg", "手熬黑糖蜜漬珍珠搭配醇厚鮮乳"));
     }
 
+    /** 建立上方品牌標題列 */
     private HBox buildHeader() {
         HBox header = new HBox(12);
         header.getStyleClass().add("header-bar");
@@ -130,6 +136,7 @@ public class App extends Application {
         return header;
     }
 
+    /** 建立左側菜單篩選、飲品卡片網格與客製化面板 */
     private VBox buildLeftMenuPane() {
         VBox container = new VBox(12);
 
@@ -163,6 +170,7 @@ public class App extends Application {
         return container;
     }
 
+    /** 依目前分類與關鍵字重新渲染飲品卡片 */
     private void refreshMenuGrid() {
         menuGrid.getChildren().clear();
         drinkCards.clear();
@@ -192,6 +200,7 @@ public class App extends Application {
         highlightSelectedCard();
     }
 
+    /** 建立單張飲品卡片 */
     private VBox createDrinkCard(Drink drink) {
         VBox card = new VBox(4);
         card.setUserData(drink);
@@ -224,6 +233,7 @@ public class App extends Application {
         return card;
     }
 
+    /** 更新目前選取飲品卡片的高亮樣式 */
     private void highlightSelectedCard() {
         for (VBox card : drinkCards) {
             card.getStyleClass().remove("drink-card-selected");
@@ -233,6 +243,7 @@ public class App extends Application {
         }
     }
 
+    /** 建立甜度、冰塊、杯數與加料客製化卡片 */
     private VBox buildCustomizeCard() {
         VBox card = new VBox(10);
         card.getStyleClass().add("panel-card");
@@ -298,6 +309,7 @@ public class App extends Application {
         return card;
     }
 
+    /** 建立右側購物車清單、折扣與現金結帳面板 */
     private VBox buildRightCartPane() {
         VBox card = new VBox(10);
         card.getStyleClass().add("panel-card");
@@ -367,6 +379,7 @@ public class App extends Application {
         return card;
     }
 
+    /** 自訂購物車 ListCell 卡片外觀 */
     private void configureCartListView() {
         cartListView.setCellFactory(lv -> new ListCell<>() {
             @Override
@@ -402,6 +415,7 @@ public class App extends Application {
         });
     }
 
+    /** 切換目前選取的飲品並更新預覽資訊 */
     private void selectDrink(Drink drink) {
         this.selectedDrink = drink;
         selectedDrinkLabel.setText(drink.getName());
@@ -411,6 +425,7 @@ public class App extends Application {
         highlightSelectedCard();
     }
 
+    /** 驗證杯數後將客製化飲品加入購物車，並重設表單 */
     private void handleAddToCart() {
         formMsgLabel.setText("");
         if (selectedDrink == null) {
@@ -454,6 +469,7 @@ public class App extends Application {
         qtyField.setText("1");
     }
 
+    /** 移除購物車中目前選取的單筆項目 */
     private void handleRemoveItem() {
         int idx = cartListView.getSelectionModel().getSelectedIndex();
         if (idx >= 0) {
@@ -466,6 +482,7 @@ public class App extends Application {
         }
     }
 
+    /** 清空購物車與結帳輸入欄位 */
     private void handleClearCart() {
         cartItems.clear();
         updateTotal();
@@ -473,6 +490,7 @@ public class App extends Application {
         checkoutMsgLabel.setText("");
     }
 
+    /** 重新計算小計、會員折扣與應付總金額 */
     private void updateTotal() {
         int rawSum = OrderCalculator.calculateSubtotalSum(cartItems);
         int finalTotal = OrderCalculator.applyMemberDiscount(rawSum, cbMember.isSelected());
@@ -482,6 +500,7 @@ public class App extends Application {
         totalLabel.setText("應付總金額：$" + finalTotal + " " + discountNote);
     }
 
+    /** 驗證付款金額、計算找零並顯示結帳明細彈窗 */
     private void handleCheckout() {
         if (cartItems.isEmpty()) {
             checkoutMsgLabel.getStyleClass().setAll("error-label");
@@ -520,6 +539,7 @@ public class App extends Application {
         showReceiptDialog(mode, rawSum, total, paid, change);
     }
 
+    /** 跳出訂單完成明細視窗 */
     private void showReceiptDialog(String orderMode, int rawSum, int total, int paid, int change) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("結帳明細");
@@ -551,6 +571,7 @@ public class App extends Application {
         alert.showAndWait();
     }
 
+    /** 安全載入圖片資源，找不到時避免拋出例外 */
     private void loadImageSafely(ImageView iv, String path) {
         URL url = getClass().getResource(path);
         if (url != null) {

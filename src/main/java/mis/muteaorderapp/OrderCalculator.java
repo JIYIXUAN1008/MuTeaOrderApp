@@ -1,13 +1,13 @@
-
 package mis.muteaorderapp;
 
 import java.util.List;
 
 /**
- * 負責訂單金額計算、折扣與輸入驗證
+ * 負責訂單金額加總、會員折扣與杯數／付款金額防呆驗證。
  */
 public class OrderCalculator {
 
+    /** 計算購物車所有項目的未折扣小計總和 */
     public static int calculateSubtotalSum(List<OrderItem> items) {
         int sum = 0;
         for (OrderItem item : items) {
@@ -16,6 +16,7 @@ public class OrderCalculator {
         return sum;
     }
 
+    /** 套用會員 9 折優惠（四捨五入至整數） */
     public static int applyMemberDiscount(int subtotalSum, boolean isMember) {
         if (!isMember) {
             return subtotalSum;
@@ -23,6 +24,7 @@ public class OrderCalculator {
         return (int) Math.round(subtotalSum * 0.9);
     }
 
+    /** 解析並驗證杯數輸入（需為 1～50 的正整數） */
     public static int parsePositiveQuantity(String raw) {
         int qty = Integer.parseInt(raw.trim());
         if (qty <= 0 || qty > 50) {
@@ -31,6 +33,7 @@ public class OrderCalculator {
         return qty;
     }
 
+    /** 解析並驗證實付金額（不可為負數） */
     public static int parseCash(String raw) {
         int cash = Integer.parseInt(raw.trim());
         if (cash < 0) {

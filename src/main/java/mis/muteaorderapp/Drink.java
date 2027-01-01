@@ -1,13 +1,15 @@
-
 package mis.muteaorderapp;
 
+/**
+ * 代表手搖飲菜單中的一項商品資料（不可變物件）。
+ */
 public class Drink {
-    private final String name;
-    private final String category;
-    private final String badge;
-    private final int basePrice;
-    private final String imagePath;
-    private final String description;
+    private final String name;        // 飲品名稱
+    private final String category;    // 分類（純茶、奶茶、特調）
+    private final String badge;       // 標籤（如經典、熱銷、招牌）
+    private final int basePrice;      // 中杯原價
+    private final String imagePath;   // 資源圖片路徑
+    private final String description; // 風味簡介
 
     public Drink(String name, String category, String badge, int basePrice,
                  String imagePath, String description) {

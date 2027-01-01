@@ -1,18 +1,17 @@
-
 package mis.muteaorderapp;
 
 import java.util.List;
 
 /**
- * 代表購物車中的一筆客製化飲品訂單
+ * 代表購物車中的一筆客製化飲品訂單，負責單價、小計與規格摘要計算。
  */
 public class OrderItem {
-    private final Drink drink;
-    private final String sweetness;
-    private final String ice;
-    private final boolean isLarge;
-    private final List<String> toppings;
-    private final int quantity;
+    private final Drink drink;              // 對應的飲品
+    private final String sweetness;         // 甜度設定
+    private final String ice;               // 冰塊設定
+    private final boolean isLarge;          // 是否升級大杯（+$10）
+    private final List<String> toppings;    // 加料清單（奶蓋 +$15，其餘 +$10）
+    private final int quantity;             // 杯數
 
     public OrderItem(Drink drink, String sweetness, String ice,
                      boolean isLarge, List<String> toppings, int quantity) {
@@ -48,6 +47,7 @@ public class OrderItem {
         return quantity;
     }
 
+    /** 計算單杯含容量與加料後的售價 */
     public int calculateUnitPrice() {
         int price = drink.getBasePrice();
         if (isLarge) {
@@ -63,10 +63,12 @@ public class OrderItem {
         return price;
     }
 
+    /** 計算此筆訂單總小計 */
     public int getSubtotal() {
         return calculateUnitPrice() * quantity;
     }
 
+    /** 產生購物車與明細顯示用的規格文字 */
     public String getSpecSummary() {
         String sizeText = isLarge ? "大杯" : "中杯";
         String toppingText = toppings.isEmpty() ? "無加料" : String.join("、", toppings);
